@@ -30,6 +30,30 @@ pipeline {
             }
         }
 
+        stage('Source-Code Analysis') {
+            steps {
+                dir('/home/ubuntu/HabitApp') {
+                    withSonarQubeEnv('SonarQube') {
+                        sh '''
+                            mvn -B sonar:sonar \
+                              -Dsonar.projectKey=habitapp \
+                              -Dsonar.projectName="HabitApp" \
+                              -Dsonar.host.url=${SONAR_HOST_URL} \
+                              -Dsonar.login=${SONAR_AUTH_TOKEN}
+                        '''
+                    }
+                }
+            }
+        }
+
+        stage('Quality Gate Validation') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
         stage('Application Packaging') {
             steps {
                 dir('/home/ubuntu/HabitApp') {
