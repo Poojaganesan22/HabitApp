@@ -1,0 +1,29 @@
+pipeline {
+    agent any 
+
+    stages {
+        stage('dependency management') {
+            steps {
+                sh 'mvn dependency:resolve'
+            }
+        }
+
+        stage('compilation') {
+            steps {
+                sh 'mvn compile'
+            }
+        }
+
+        stage('unit testing') {
+            steps {
+                sh 'mvn test'
+            }
+        }
+        
+        stage('application packaging') {
+            steps {
+                sh 'mvn package'
+            }
+        }
+    }
+}
