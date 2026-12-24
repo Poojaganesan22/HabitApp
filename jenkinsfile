@@ -1,28 +1,40 @@
 pipeline {
-    agent any 
+    agent any
+
+    tools {
+        maven 'maven 3.9'
+    }
 
     stages {
-        stage('dependency management') {
+        stage('Dependency Management') {
             steps {
-                sh 'mvn dependency:resolve'
+                dir('/home/ubuntu/HabitApp') {
+                    sh 'mvn -B dependency:resolve dependency:resolve-plugins'
+                }
             }
         }
 
-        stage('compilation') {
+        stage('Compilation') {
             steps {
-                sh 'mvn compile'
+                dir('/home/ubuntu/HabitApp') {
+                    sh 'mvn -B clean compile'
+                }
             }
         }
 
-        stage('unit testing') {
+        stage('Unit Testing') {
             steps {
-                sh 'mvn test'
+                dir('/home/ubuntu/HabitApp') {
+                    sh 'mvn -B test'
+                }
             }
         }
-        
-        stage('application packaging') {
+
+        stage('Application Packaging') {
             steps {
-                sh 'mvn package'
+                dir('/home/ubuntu/HabitApp') {
+                    sh 'mvn -B package -DskipTests'
+                }
             }
         }
     }
