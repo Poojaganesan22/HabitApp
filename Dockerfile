@@ -9,16 +9,24 @@ COPY pom.xml .
 COPY src ./src
 
 # Build the application, including unit tests. Remove -DskipTests to run tests.
-RUN mvn -B clean install
+RUN mvn -B clean package
 
-# Stage 2: Create a lightweight runtime image
+# Stage 2: Minimal production runtime image (JRE 21 + non-root user)
 FROM eclipse-temurin:21-jre-jammy
 
 # Set the working directory for the runtime image
 WORKDIR /app
 
-# Copy the built JAR file from the build stage to the runtime image
-COPY --from=build /app/target/*.jar app.jar
+# Create non-root user and group
+RUN groupadd --system appgroup && useradd --system --gid appgroup appuser
+
+# Copy the built JAR file with non-root ownership (no credentials baked in)
+COPY --from=build --chown=appuser:appgroup /app/target/*.jar app.jar
+
+# Run as non-root user
+USER appuser
 
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"
+
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
