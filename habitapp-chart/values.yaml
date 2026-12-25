@@ -11,8 +11,7 @@ ingress:
   className: traefik
 config:
   JAVA_OPTS: "-Xms128m -Xmx256m"
-secret:
-  APP_SECRET: "change-me"
+existingSecret: habitapp-app-secret
 resources:
   requests:
     cpu: 100m
