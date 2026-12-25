@@ -5,59 +5,114 @@ pipeline {
         maven 'maven 3.9'
     }
 
+    options {
+        disableConcurrentBuilds()
+    }
+
+    environment {
+        IMAGE = 'poojapooja123/application'
+        REPO  = 'github.com/Poojaganesan22/HabitApp.git'
+    }
+
     stages {
-        stage('Dependency Management') {
+        stage('Checkout') {
             steps {
-                dir('/home/ubuntu/HabitApp') {
-                    sh 'mvn -B dependency:resolve dependency:resolve-plugins'
+                git branch: 'main', credentialsId: 'github', url: "https://${env.REPO}"
+                script {
+                    env.SKIP = sh(script: 'git log -1 --pretty=%B', returnStdout: true)
+                        .contains('[skip ci]').toString()
                 }
             }
         }
 
-        stage('Compilation') {
-            steps {
-                dir('/home/ubuntu/HabitApp') {
-                    sh 'mvn -B clean compile'
+        stage('CI/CD') {
+            when { expression { env.SKIP != 'true' } }
+            stages {
+                stage('Dependency Management') {
+                    steps { sh 'mvn -B dependency:resolve dependency:resolve-plugins' }
                 }
-            }
-        }
 
-        stage('Unit Testing') {
-            steps {
-                dir('/home/ubuntu/HabitApp') {
-                    sh 'mvn -B test'
+                stage('Maven Build') {
+                    steps { sh 'mvn -B clean compile' }
                 }
-            }
-        }
 
-        stage('Source-Code Analysis') {
-            steps {
-                dir('/home/ubuntu/HabitApp') {
-                    withSonarQubeEnv('SonarQube') {
+                stage('Unit Test') {
+                    steps { sh 'mvn -B test' }
+                }
+
+                stage('SonarQube Analysis') {
+                    steps {
+                        withSonarQubeEnv('SonarQube') {
+                            sh 'mvn -B sonar:sonar -Dsonar.projectKey=habitapp -Dsonar.projectName=HabitApp'
+                        }
+                    }
+                }
+
+                stage('Quality Gate') {
+                    steps {
+                        timeout(time: 5, unit: 'MINUTES') {
+                            waitForQualityGate abortPipeline: true
+                        }
+                    }
+                }
+
+                stage('Application Packaging') {
+                    steps { sh 'mvn -B package -DskipTests' }
+                }
+
+                stage('Docker Build') {
+                    steps { sh 'docker build -t "$IMAGE:build" .' }
+                }
+
+                stage('Image Versioning') {
+                    steps {
+                        script {
+                            env.TAG = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
+                        }
+                        sh 'docker tag "$IMAGE:build" "$IMAGE:$TAG"'
+                    }
+                }
+
+                stage('Push Image') {
+                    steps {
+                        withCredentials([usernamePassword(credentialsId: 'dockerhub',
+                                usernameVariable: 'DH_USER', passwordVariable: 'DH_TOKEN')]) {
+                            sh '''
+                                echo "$DH_TOKEN" | docker login -u "$DH_USER" --password-stdin
+                                docker push "$IMAGE:$TAG"
+                                docker logout
+                            '''
+                        }
+                    }
+                }
+
+                stage('Update Helm Configuration') {
+                    steps {
                         sh '''
-                            mvn -B sonar:sonar \
-                              -Dsonar.projectKey=habitapp \
-                              -Dsonar.projectName="HabitApp" \
-                              -Dsonar.host.url=${SONAR_HOST_URL} \
-                              -Dsonar.login=${SONAR_AUTH_TOKEN}
+                            sed -i "s/^  tag: .*/  tag: \\"$TAG\\"/" habitapp-chart/values.yaml
+                            grep -A2 "^image:" habitapp-chart/values.yaml
                         '''
                     }
                 }
-            }
-        }
 
-        stage('Quality Gate Validation') {
-            steps {
-                timeout(time: 5, unit: 'MINUTES') {
-                    waitForQualityGate abortPipeline: true
-                }
-            }
-        }
-
-        stage('Application Packaging') {
-            steps {
-                dir('/home/ubuntu/HabitApp') {
-                    sh 'mvn -B package -DskipTests'
+                stage('Commit Deployment Change') {
+                    steps {
+                        withCredentials([usernamePassword(credentialsId: 'github',
+                                usernameVariable: 'GH_USER', passwordVariable: 'GH_TOKEN')]) {
+                            sh '''
+                                git config user.name "jenkins"
+                                git config user.email "jenkins@localhost"
+                                git add habitapp-chart/values.yaml
+                                if git diff --cached --quiet; then
+                                    echo "No change to commit"
+                                else
+                                    git commit -m "Deploy image $TAG [skip ci]"
+                                    git pull --rebase --autostash "https://$GH_USER:$GH_TOKEN@$REPO" main
+                                    git push "https://$GH_USER:$GH_TOKEN@$REPO" HEAD:main
+                                fi
+                            '''
+                        }
+                    }
                 }
             }
         }
