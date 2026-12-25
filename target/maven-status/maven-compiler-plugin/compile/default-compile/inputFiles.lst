@@ -1,9 +1,0 @@
-/home/ubuntu/HabitApp/src/main/java/com/example/habittracker/HabitTrackerApplication.java
-/home/ubuntu/HabitApp/src/main/java/com/example/habittracker/controller/GlobalExceptionHandler.java
-/home/ubuntu/HabitApp/src/main/java/com/example/habittracker/controller/HabitController.java
-/home/ubuntu/HabitApp/src/main/java/com/example/habittracker/dto/HabitRequest.java
-/home/ubuntu/HabitApp/src/main/java/com/example/habittracker/dto/HabitStats.java
-/home/ubuntu/HabitApp/src/main/java/com/example/habittracker/model/Habit.java
-/home/ubuntu/HabitApp/src/main/java/com/example/habittracker/repository/HabitRepository.java
-/home/ubuntu/HabitApp/src/main/java/com/example/habittracker/service/HabitNotFoundException.java
-/home/ubuntu/HabitApp/src/main/java/com/example/habittracker/service/HabitService.java
