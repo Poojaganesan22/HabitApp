@@ -98,7 +98,7 @@ mvn clean verify sonar:sonar \
   -Dsonar.token=YOUR_SONARCLOUD_TOKEN
 ```
 
-### Where results show up
+### Where results show up:
 After the scan finishes, open the SonarQube/SonarCloud dashboard for project key `habit-tracker` to see bugs, code smells, vulnerabilities, and test coverage (from JaCoCo).
 
 ## Notes
