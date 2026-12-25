@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: poojapooja123/application
-  tag: "b54c757"
+  tag: "fdad74f"
 containerPort: 8080
 service:
   type: LoadBalancer
