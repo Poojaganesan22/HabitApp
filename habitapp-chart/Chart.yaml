@@ -1,0 +1,5 @@
+apiVersion: v2
+name: habitapp
+description: Helm chart for Habit Tracker
+version: 0.1.0
+appVersion: "b54c757"

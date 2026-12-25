@@ -1,0 +1,23 @@
+replicaCount: 1
+image:
+  repository: poojapooja123/application
+  tag: "b54c757"
+containerPort: 8080
+service:
+  type: LoadBalancer
+  port: 80
+ingress:
+  enabled: false
+  className: traefik
+config:
+  JAVA_OPTS: "-Xms128m -Xmx256m"
+secret:
+  APP_SECRET: "change-me"
+resources:
+  requests:
+    cpu: 100m
+    memory: 192Mi
+  limits:
+    cpu: "1"
+    memory: 450Mi
+probePath: /
