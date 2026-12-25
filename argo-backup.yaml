@@ -1,0 +1,151 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"argoproj.io/v1alpha1","kind":"Application","metadata":{"annotations":{},"name":"habitapp","namespace":"argocd"},"spec":{"destination":{"namespace":"default","server":"https://kubernetes.default.svc"},"project":"default","source":{"path":"habitapp-chart","repoURL":"https://github.com/Poojaganesan22/HabitApp.git","targetRevision":"main"},"syncPolicy":{"automated":{"prune":true,"selfHeal":true}}}}
+  creationTimestamp: "2026-12-25T12:36:21Z"
+  generation: 102
+  name: habitapp
+  namespace: argocd
+  resourceVersion: "12529"
+  uid: 516ffc89-3d64-4071-92d6-9ead3e4d3e61
+spec:
+  destination:
+    namespace: default
+    server: https://kubernetes.default.svc
+  project: default
+  source:
+    path: habitapp-chart
+    repoURL: https://github.com/Poojaganesan22/HabitApp.git
+    targetRevision: main
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+status:
+  controllerNamespace: argocd
+  health:
+    lastTransitionTime: "2026-12-25T14:35:10Z"
+    status: Healthy
+  history:
+  - deployStartedAt: "2026-12-25T12:36:26Z"
+    deployedAt: "2026-12-25T12:36:26Z"
+    id: 0
+    initiatedBy:
+      automated: true
+    revision: b9e80f0aa0b0538f478c27ea0990f8a81361f840
+    source:
+      path: habitapp-chart
+      repoURL: https://github.com/Poojaganesan22/HabitApp.git
+      targetRevision: main
+  - deployStartedAt: "2026-12-25T13:01:20Z"
+    deployedAt: "2026-12-25T13:01:20Z"
+    id: 1
+    initiatedBy:
+      automated: true
+    revision: 3b6601b1e3203d3e04c4d2b91d0ed41fcdbcdb49
+    source:
+      path: habitapp-chart
+      repoURL: https://github.com/Poojaganesan22/HabitApp.git
+      targetRevision: main
+  - deployStartedAt: "2026-12-25T13:21:15Z"
+    deployedAt: "2026-12-25T13:21:15Z"
+    id: 2
+    initiatedBy:
+      automated: true
+    revision: 6ad37fd840ba5440ad042292d27eacc8587b7c74
+    source:
+      path: habitapp-chart
+      repoURL: https://github.com/Poojaganesan22/HabitApp.git
+      targetRevision: main
+  - deployStartedAt: "2026-12-25T13:25:51Z"
+    deployedAt: "2026-12-25T13:25:51Z"
+    id: 3
+    initiatedBy:
+      automated: true
+    revision: 7907829d4ddf2d37a0d2e95d57188f582962570f
+    source:
+      path: habitapp-chart
+      repoURL: https://github.com/Poojaganesan22/HabitApp.git
+      targetRevision: main
+  operationState:
+    finishedAt: "2026-12-25T14:35:09Z"
+    message: successfully synced (all tasks run)
+    operation:
+      initiatedBy:
+        automated: true
+      retry:
+        limit: 5
+      sync:
+        autoHealAttemptsCount: 4
+        prune: true
+        resources:
+        - group: apps
+          kind: Deployment
+          name: habitapp
+        revision: 0fed30b1cb1635d9d26e2810a9625583fb358c7d
+        source:
+          path: habitapp-chart
+          repoURL: https://github.com/Poojaganesan22/HabitApp.git
+          targetRevision: main
+    phase: Succeeded
+    startedAt: "2026-12-25T14:35:09Z"
+    syncResult:
+      resources:
+      - group: apps
+        hookPhase: Running
+        images:
+        - poojapooja123/application:b4f81a3
+        kind: Deployment
+        message: deployment.apps/habitapp configured
+        name: habitapp
+        namespace: default
+        status: Synced
+        syncPhase: Sync
+        version: v1
+      revision: 0fed30b1cb1635d9d26e2810a9625583fb358c7d
+      source:
+        path: habitapp-chart
+        repoURL: https://github.com/Poojaganesan22/HabitApp.git
+        targetRevision: main
+  reconciledAt: "2026-12-25T14:35:09Z"
+  resourceHealthSource: appTree
+  resources:
+  - kind: ConfigMap
+    name: habitapp-config
+    namespace: default
+    status: Synced
+    version: v1
+  - kind: Service
+    name: habitapp-service
+    namespace: default
+    status: Synced
+    version: v1
+  - kind: ServiceAccount
+    name: habitapp-sa
+    namespace: default
+    status: Synced
+    version: v1
+  - group: apps
+    kind: Deployment
+    name: habitapp
+    namespace: default
+    status: Synced
+    version: v1
+  sourceHydrator: {}
+  sourceType: Helm
+  summary:
+    images:
+    - poojapooja123/application:b4f81a3
+  sync:
+    comparedTo:
+      destination:
+        namespace: default
+        server: https://kubernetes.default.svc
+      source:
+        path: habitapp-chart
+        repoURL: https://github.com/Poojaganesan22/HabitApp.git
+        targetRevision: main
+    revision: 0fed30b1cb1635d9d26e2810a9625583fb358c7d
+    status: Synced

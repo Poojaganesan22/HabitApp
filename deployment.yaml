@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: habitapp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: habitapp
+  template:
+    metadata:
+      labels:
+        app: habitapp
+    spec:
+      containers:
+        - name: habitapp
+          image: poojapooja123/application:b54c757
+          ports:
+            - containerPort: 8080
+          env:
+            - name: JAVA_OPTS
+              value: "-Xms128m -Xmx256m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: habitapp-service
+spec:
+  type: NodePort
+  selector:
+    app: habitapp
+  ports:
+    - port: 8080
+      targetPort: 8080
+      nodePort: 30080
